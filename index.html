@@ -1544,6 +1544,24 @@
     }
     .install-tab.active { background: #101B35; color: #E4C98A; border-color: #101B35; }
     .install-modal-card .btn { width: 100%; }
+    .install-toast {
+      display: none;
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 24px;
+      z-index: 1500;
+      max-width: calc(100% - 32px);
+      padding: 12px 18px;
+      background: #101B35;
+      color: #FBF8F2;
+      border: 1px solid rgba(197,161,90,0.55);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(16,27,53,0.3);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+    .install-toast.show { display: block; }
     [hidden] { display: none !important; }
     @media (max-width: 680px) {
       .install-sticky {
@@ -2342,6 +2360,7 @@
       <button type="button" class="btn btn-primary" id="install-modal-ok">Compris</button>
     </div>
   </div>
+  <div class="install-toast" id="install-toast" role="status" aria-live="polite"></div>
 
   <script src="site-config.js"></script>
   <script>
@@ -2752,13 +2771,21 @@
       'use strict';
 
       let deferredPrompt = null;
+      let toastTimer = null;
       const stickyBtn = document.getElementById('install-sticky');
       const modal = document.getElementById('install-modal');
       const closeBtn = document.getElementById('install-modal-close');
       const okBtn = document.getElementById('install-modal-ok');
+      const toast = document.getElementById('install-toast');
       const iphoneSteps = document.getElementById('install-steps-iphone');
       const otherSteps = document.getElementById('install-steps-other');
       const tabs = document.querySelectorAll('[data-install-guide]');
+
+      // Automatic device detection
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
 
       function setGuide(mode) {
         const showIphone = mode === 'iphone';
@@ -2770,7 +2797,7 @@
           tab.setAttribute('aria-selected', active ? 'true' : 'false');
         });
       }
-      setGuide('iphone');
+      setGuide(isIOS ? 'iphone' : 'other');
 
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
@@ -2778,8 +2805,15 @@
         });
       });
 
-      function openModal() {
-        setGuide('iphone');
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
+      }
+      function openGuide() {
+        setGuide('iphone'); // iOS: Safari instructions tab selected automatically
         if (modal) {
           modal.classList.add('open');
           document.body.style.overflow = 'hidden';
@@ -2802,6 +2836,7 @@
         if (e.key === 'Escape' && modal && modal.classList.contains('open')) closeModal();
       });
 
+      // Android / PC: capture the native install prompt
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         deferredPrompt = e;
@@ -2815,6 +2850,7 @@
       document.querySelectorAll('.js-install-app').forEach(function (btn) {
         btn.addEventListener('click', async function () {
           if (deferredPrompt) {
+            // Direct native install dialog ("Installer l'application Softbridge ?")
             const prompt = deferredPrompt;
             deferredPrompt = null;
             try {
@@ -2822,11 +2858,20 @@
               const choice = await prompt.userChoice;
               if (choice && choice.outcome === 'accepted' && stickyBtn) stickyBtn.hidden = true;
             } catch (err) {
-              openModal();
+              showToast("Impossible d'ouvrir l'installation. Réessayez depuis une adresse HTTPS.");
             }
-          } else {
-            openModal();
+            return;
           }
+          if (isIOS) {
+            // Apple blocks beforeinstallprompt: open Safari instructions automatically
+            openGuide();
+            return;
+          }
+          if (isStandalone) {
+            showToast("L'application Softbridge est déjà installée sur cet appareil.");
+            return;
+          }
+          showToast("Installation native indisponible ici : ouvrez le site en HTTPS, puis utilisez le menu ⋮ → « Installer l'application ».");
         });
       });
 
