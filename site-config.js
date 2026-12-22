@@ -35,19 +35,19 @@ window.SITE_CONFIG = {
     emailAlt: "softbridgetech2@gmail.com",
     phones: [
       {
-        display: "+243 992 098 267",
-        displayLocal: "0992 098 267",
-        tel: "+243992098267",
-        whatsapp: "https://wa.me/243992098267",
-        whatsappNumber: "243992098267",
-        primary: true
-      },
-      {
         display: "+243 845 755 989",
         displayLocal: "0845 755 989",
         tel: "+243845755989",
         whatsapp: "https://wa.me/243845755989",
         whatsappNumber: "243845755989",
+        primary: true
+      },
+      {
+        display: "+243 992 098 267",
+        displayLocal: "0992 098 267",
+        tel: "+243992098267",
+        whatsapp: "https://wa.me/243992098267",
+        whatsappNumber: "243992098267",
         primary: false
       }
     ],
@@ -237,6 +237,7 @@ window.SITE_CONFIG = {
     }
   ]
 };
+
 
 
 

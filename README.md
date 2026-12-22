@@ -5,7 +5,9 @@ Site vitrine statique (HTML/CSS/JS) pour **Softbridge Technologies** (Bukavu, RD
 ## Contenu
 - `index.html` — page principale
 - `site-config.js` — **source de vérité** (coordonnées, services, formations, témoignages)
-- `assets/` — logo et images
+- `assets/` — logo, photo du fondateur et icônes PWA (`icon-192.png`, `icon-512.png`, `icon-512-maskable.png`, `apple-touch-icon.png`)
+- `manifest.json` — manifeste PWA (nom, couleurs, icônes, raccourcis)
+- `service-worker.js` — mise en cache hors ligne et installation
 - `robots.txt` / `sitemap.xml` — SEO de base
 
 ## Mise à jour
@@ -13,3 +15,8 @@ Modifiez principalement `site-config.js` pour mettre à jour les informations (t
 
 ## Publication
 Ouvrez `index.html` dans un navigateur, ou déployez le dossier sur un hébergement statique (GitHub Pages, Netlify, etc.).
+
+## PWA (installation sur téléphone)
+L'installation (`beforeinstallprompt`, service worker) nécessite une adresse **HTTPS** (ou `localhost` en test) : le bouton flottant **« Télécharger l'application »** reste visible en permanence pendant le défilement de la page (en plus du bouton dans le héros).
+Sur iPhone (Safari), le bouton affiche le guide rapide « Partager → Sur l'écran d'accueil → Ajouter ».
+Pour mettre à jour le cache après une modification du site, incrémentez `CACHE_NAME` dans `service-worker.js`.

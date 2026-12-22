@@ -1,0 +1,48 @@
+﻿{
+  "id": "./",
+  "name": "Softbridge Technologies",
+  "short_name": "Softbridge",
+  "description": "Matériel informatique, réparation, formations professionnelles et solutions numériques à Bukavu, RDC.",
+  "lang": "fr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF8F2",
+  "theme_color": "#101B35",
+  "categories": ["business", "education", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Contacter sur WhatsApp",
+      "short_name": "WhatsApp",
+      "url": "./index.html#contact",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Nos formations",
+      "short_name": "Formations",
+      "url": "./index.html#formations",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
