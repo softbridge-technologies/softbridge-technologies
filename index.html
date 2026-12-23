@@ -1530,6 +1530,21 @@
     }
     .install-step p { font-size: 0.92rem; color: #2F3642; }
     .install-step svg { width: 18px; height: 18px; color: #A97F35; vertical-align: -3px; }
+    .install-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin: 0 4px;
+      vertical-align: middle;
+      background: #EEF3FA;
+      border: 1px solid #C9D6EA;
+      border-radius: 9px;
+      color: #1A5FB4;
+      box-shadow: 0 2px 6px rgba(16,27,53,0.08);
+    }
+    .install-icon svg { width: 20px; height: 20px; color: #1A5FB4; vertical-align: middle; }
     .install-modal-close {
       position: absolute; top: 16px; right: 16px;
       width: 36px; height: 36px; border-radius: 10px;
@@ -2325,22 +2340,35 @@
       <button type="button" class="install-modal-close" id="install-modal-close" aria-label="Fermer">&times;</button>
       <h3 id="install-modal-title">Ajouter Softbridge à l'écran d'accueil</h3>
       <p id="install-modal-intro">Gardez Softbridge Technologies toujours à portée de main, comme une application.</p>
-      <div class="install-tabs" role="tablist" aria-label="Guide d'installation">
+      <div class="install-tabs" id="install-tabs" role="tablist" aria-label="Guide d'installation">
         <button type="button" class="install-tab active" id="install-tab-iphone" role="tab" aria-selected="true" data-install-guide="iphone">iPhone (Safari)</button>
         <button type="button" class="install-tab" id="install-tab-other" role="tab" aria-selected="false" data-install-guide="other">Android / PC</button>
       </div>
       <div class="install-steps" id="install-steps-iphone">
         <div class="install-step">
           <span class="install-step-num">1</span>
-          <p>Ouvrez le site dans <strong>Safari</strong> sur votre iPhone.</p>
+          <p>Ouvrez ce site dans <strong>Safari</strong> sur votre iPhone ou iPad.</p>
         </div>
         <div class="install-step">
           <span class="install-step-num">2</span>
-          <p>Touchez le bouton <strong>Partager</strong> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg> en bas de l'écran.</p>
+          <p>Touchez le bouton <strong>Partager</strong>
+            <span class="install-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+            </span>
+            dans la barre de Safari.
+          </p>
         </div>
         <div class="install-step">
           <span class="install-step-num">3</span>
-          <p>Choisissez <strong>« Sur l'écran d'accueil »</strong>, puis <strong>« Ajouter »</strong> en haut à droite.</p>
+          <p>Faites défiler et choisissez <strong>« Sur l'écran d'accueil »</strong>
+            <span class="install-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+            </span>.
+          </p>
+        </div>
+        <div class="install-step">
+          <span class="install-step-num">4</span>
+          <p>Touchez <strong>« Ajouter »</strong> en haut à droite : Softbridge apparaîtra sur votre écran d'accueil.</p>
         </div>
       </div>
       <div class="install-steps" id="install-steps-other" hidden>
@@ -2780,14 +2808,23 @@
       const iphoneSteps = document.getElementById('install-steps-iphone');
       const otherSteps = document.getElementById('install-steps-other');
       const tabs = document.querySelectorAll('[data-install-guide]');
+      const tabWrap = document.getElementById('install-tabs');
+      const otherTab = document.getElementById('install-tab-other');
 
-      // Automatic device detection
+      // Automatic device detection (iPhone, iPad, iPod, iPadOS desktop mode)
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
         navigator.standalone === true;
 
+      // On iOS, hide the Android / PC tab and its instructions completely
+      if (isIOS) {
+        if (otherTab) otherTab.hidden = true;
+        if (tabWrap) tabWrap.hidden = true;
+      }
+
       function setGuide(mode) {
+        if (isIOS) mode = 'iphone';
         const showIphone = mode === 'iphone';
         iphoneSteps.hidden = !showIphone;
         otherSteps.hidden = showIphone;
@@ -2813,7 +2850,7 @@
         toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
       }
       function openGuide() {
-        setGuide('iphone'); // iOS: Safari instructions tab selected automatically
+        setGuide('iphone'); // iOS: Safari instructions tab forced automatically
         if (modal) {
           modal.classList.add('open');
           document.body.style.overflow = 'hidden';

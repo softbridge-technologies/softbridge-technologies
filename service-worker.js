@@ -1,5 +1,5 @@
 ﻿/* Softbridge Technologies PWA Service Worker */
-const CACHE_NAME = 'softbridge-pwa-v1';
+const CACHE_NAME = 'softbridge-pwa-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
