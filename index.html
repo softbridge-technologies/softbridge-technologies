@@ -2410,14 +2410,14 @@
   <div class="install-modal" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
     <div class="install-modal-card">
       <button type="button" class="install-modal-close" id="install-modal-close" aria-label="Fermer">&times;</button>
-      <h3 id="install-modal-title">Ajouter Softbridge à l'écran d'accueil</h3>
-      <p id="install-modal-intro">Gardez Softbridge Technologies toujours à portée de main, comme une application.</p>
+      <h3 id="install-modal-title">Télécharger l'application Softbridge</h3>
+      <p id="install-modal-intro">Gardez Softbridge Technologies toujours à portée de main.</p>
       <div class="install-tabs" id="install-tabs" role="tablist" aria-label="Guide d'installation">
         <button type="button" class="install-tab active" id="install-tab-iphone" role="tab" aria-selected="true" data-install-guide="iphone">iPhone (Safari)</button>
         <button type="button" class="install-tab" id="install-tab-other" role="tab" aria-selected="false" data-install-guide="other">Android / PC</button>
       </div>
       <div class="install-ios-direct" id="install-ios-direct" hidden>
-        <p class="ios-direct-lead">Dans le menu <strong>Partager</strong> de Safari, touchez directement l'option :</p>
+        <p class="ios-direct-lead">Dans le menu <strong>Partager</strong>, touchez directement l'option :</p>
         <div class="ios-action-row" aria-hidden="true">
           <span class="ios-action-plus">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
@@ -2897,6 +2897,7 @@
       const otherSteps = document.getElementById('install-steps-other');
       const iosDirect = document.getElementById('install-ios-direct');
       const tabs = document.querySelectorAll('[data-install-guide]');
+      const appTitle = (window.SITE_CONFIG && window.SITE_CONFIG.brand && (window.SITE_CONFIG.brand.name || window.SITE_CONFIG.brand.shortName)) || 'Softbridge Technologies';
       const tabWrap = document.getElementById('install-tabs');
       const otherTab = document.getElementById('install-tab-other');
 
@@ -2906,23 +2907,10 @@
       const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
         navigator.standalone === true;
 
-      const iosPlusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-
-      // On iOS: this is a home-screen shortcut (not an app install)
+      // On iOS, hide the Android / PC tab; keep the "Télécharger l'application" message untouched
       if (isIOS) {
         if (otherTab) otherTab.hidden = true;
         if (tabWrap) tabWrap.hidden = true;
-        document.querySelectorAll('.js-install-app').forEach(function (btn) {
-          const oldSvg = btn.querySelector('svg');
-          if (oldSvg) oldSvg.outerHTML = iosPlusIcon;
-          const label = btn.querySelector('span');
-          if (label) label.textContent = "Ajouter à l'écran d'accueil";
-          btn.setAttribute('aria-label', "Ajouter le site Softbridge à l'écran d'accueil");
-        });
-        const title = document.getElementById('install-modal-title');
-        if (title) title.textContent = "Ajouter le site Softbridge à l'écran d'accueil";
-        const intro = document.getElementById('install-modal-intro');
-        if (intro) intro.textContent = 'Ajoutez le site Softbridge sur votre écran d’accueil en touchant l’option « Sur l’écran d’accueil » (+).';
       }
 
       function setGuide(mode) {
@@ -3007,8 +2995,26 @@
             }
             return;
           }
+          if (isIOS && typeof navigator.share === 'function') {
+            // iOS: open the native Share sheet directly, where « Sur l'écran d'accueil » (+) is offered
+            const shareUrl = (location.origin && location.origin !== 'null')
+              ? location.origin + location.pathname
+              : location.href.split('#')[0].split('?')[0];
+            try {
+              await navigator.share({
+                title: appTitle,
+                text: 'Softbridge Technologies — Votre partenaire de confiance',
+                url: shareUrl
+              });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+              openGuide();
+              return;
+            }
+          }
           if (isIOS) {
-            // Apple blocks beforeinstallprompt: open Safari instructions automatically
+            // Fallback when Web Share is unavailable (older iOS / non-HTTPS)
             openGuide();
             return;
           }
