@@ -1548,47 +1548,70 @@
       box-shadow: 0 2px 6px rgba(16,27,53,0.08);
     }
     .install-icon svg { width: 20px; height: 20px; color: #1A5FB4; vertical-align: middle; }
-    /* Simplified visual guide for iOS (2 gestures) */
-    .install-ios-visual {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+    /* iOS: focus directly on the "Sur l'écran d'accueil" (+) option */
+    .install-ios-direct { margin-bottom: 20px; }
+    .ios-direct-lead { font-size: 0.92rem; color: #2F3642; margin-bottom: 14px; }
+    .ios-action-row {
+      display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .ios-tile {
+      gap: 12px;
+      padding: 14px 16px;
       background: #fff;
-      border: 1px solid #E2DACA;
+      border: 2px solid #C5A15A;
       border-radius: 16px;
-      padding: 18px 12px;
-      text-align: center;
-      box-shadow: 0 4px 14px rgba(16,27,53,0.06);
+      box-shadow: 0 10px 26px rgba(197,161,90,0.22);
+      margin-bottom: 14px;
     }
-    .ios-tile-icon {
-      width: 62px;
-      height: 62px;
-      margin: 0 auto 12px;
+    .ios-action-plus {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
       display: grid;
       place-items: center;
       background: #EEF3FA;
       border: 1px solid #C9D6EA;
-      border-radius: 16px;
+      border-radius: 12px;
       color: #1A5FB4;
     }
-    .ios-tile-icon svg { width: 34px; height: 34px; color: #1A5FB4; }
-    .ios-tile strong { display: block; font-size: 0.92rem; color: #101B35; line-height: 1.3; }
-    .ios-tile span { display: block; margin-top: 5px; font-size: 0.78rem; color: #5D6675; }
-    .ios-arrow { font-size: 1.4rem; font-weight: 700; color: #A97F35; }
-    .ios-note {
-      margin-bottom: 20px;
+    .ios-action-plus svg { width: 26px; height: 26px; color: #1A5FB4; }
+    .ios-action-label { flex: 1; font-weight: 700; font-size: 0.98rem; color: #101B35; }
+    .ios-action-tap {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #101B35;
+      color: #E4C98A;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      animation: iosTapPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes iosTapPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.85; }
+    }
+    .ios-direct-hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 12px 14px;
       background: #F4EBDD;
       border-radius: 12px;
-      color: #101B35;
-      font-size: 0.86rem;
-      text-align: center;
+      font-size: 0.83rem;
+      color: #4A5260;
+      line-height: 1.45;
     }
-    .ios-note strong { color: #8A6527; }
+    .ios-direct-share {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border: 1px solid #E0D6C3;
+      border-radius: 9px;
+      color: #1A5FB4;
+    }
+    .ios-direct-share svg { width: 19px; height: 19px; color: #1A5FB4; }
     .install-modal-close {
       position: absolute; top: 16px; right: 16px;
       width: 36px; height: 36px; border-radius: 10px;
@@ -1633,10 +1656,9 @@
       .install-sticky svg { width: 17px; height: 17px; }
       .install-modal { padding: 12px; }
       .install-modal-card { padding: 24px 18px; }
-      .install-ios-visual { grid-template-columns: 1fr; gap: 8px; }
-      .ios-arrow { transform: rotate(90deg); line-height: 1; }
-      .ios-tile-icon { width: 52px; height: 52px; margin-bottom: 8px; }
-      .ios-tile-icon svg { width: 28px; height: 28px; }
+      .ios-action-row { padding: 12px; gap: 10px; }
+      .ios-action-label { font-size: 0.9rem; }
+      .ios-action-tap { font-size: 0.7rem; padding: 5px 8px; }
     }
   </style>
 </head>
@@ -2394,25 +2416,21 @@
         <button type="button" class="install-tab active" id="install-tab-iphone" role="tab" aria-selected="true" data-install-guide="iphone">iPhone (Safari)</button>
         <button type="button" class="install-tab" id="install-tab-other" role="tab" aria-selected="false" data-install-guide="other">Android / PC</button>
       </div>
-      <div class="install-ios-visual" id="install-ios-visual" hidden>
-        <div class="ios-tile">
-          <div class="ios-tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 11v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-          </div>
-          <strong>1. Touchez « Partager »</strong>
-          <span>en bas de Safari</span>
+      <div class="install-ios-direct" id="install-ios-direct" hidden>
+        <p class="ios-direct-lead">Dans le menu <strong>Partager</strong> de Safari, touchez directement l'option :</p>
+        <div class="ios-action-row" aria-hidden="true">
+          <span class="ios-action-plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+          </span>
+          <span class="ios-action-label">Sur l'écran d'accueil</span>
+          <span class="ios-action-tap">Touchez ici</span>
         </div>
-        <div class="ios-arrow" aria-hidden="true">→</div>
-        <div class="ios-tile">
-          <div class="ios-tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
-          </div>
-          <strong>2. « Sur l'écran d'accueil »</strong>
-          <span>puis « Ajouter »</span>
+        <div class="ios-direct-hint">
+          <span class="ios-direct-share" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 11v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+          </span>
+          <span>Ouvrez <strong>Partager</strong> en bas de Safari, puis touchez <strong>Sur l'écran d'accueil</strong> et <strong>Ajouter</strong>.</span>
         </div>
-      </div>
-      <div class="ios-note" id="install-ios-note" hidden>
-        Softbridge apparaîtra sur votre écran d'accueil <strong>comme une application</strong>, avec son icône.
       </div>
       <div class="install-steps" id="install-steps-iphone">
         <div class="install-step">
@@ -2877,8 +2895,7 @@
       const toast = document.getElementById('install-toast');
       const iphoneSteps = document.getElementById('install-steps-iphone');
       const otherSteps = document.getElementById('install-steps-other');
-      const iosVisual = document.getElementById('install-ios-visual');
-      const iosNote = document.getElementById('install-ios-note');
+      const iosDirect = document.getElementById('install-ios-direct');
       const tabs = document.querySelectorAll('[data-install-guide]');
       const tabWrap = document.getElementById('install-tabs');
       const otherTab = document.getElementById('install-tab-other');
@@ -2891,7 +2908,7 @@
 
       const iosPlusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
-      // On iOS: adapt the button to the Apple "+" add-to-home-screen gesture
+      // On iOS: this is a home-screen shortcut (not an app install)
       if (isIOS) {
         if (otherTab) otherTab.hidden = true;
         if (tabWrap) tabWrap.hidden = true;
@@ -2900,20 +2917,22 @@
           if (oldSvg) oldSvg.outerHTML = iosPlusIcon;
           const label = btn.querySelector('span');
           if (label) label.textContent = "Ajouter à l'écran d'accueil";
-          btn.setAttribute('aria-label', "Ajouter Softbridge à l'écran d'accueil");
+          btn.setAttribute('aria-label', "Ajouter le site Softbridge à l'écran d'accueil");
         });
+        const title = document.getElementById('install-modal-title');
+        if (title) title.textContent = "Ajouter le site Softbridge à l'écran d'accueil";
+        const intro = document.getElementById('install-modal-intro');
+        if (intro) intro.textContent = 'Ajoutez le site Softbridge sur votre écran d’accueil en touchant l’option « Sur l’écran d’accueil » (+).';
       }
 
       function setGuide(mode) {
         if (isIOS) {
-          if (iosVisual) iosVisual.hidden = false;
-          if (iosNote) iosNote.hidden = false;
+          if (iosDirect) iosDirect.hidden = false;
           iphoneSteps.hidden = true;
           otherSteps.hidden = true;
           return;
         }
-        if (iosVisual) iosVisual.hidden = true;
-        if (iosNote) iosNote.hidden = true;
+        if (iosDirect) iosDirect.hidden = true;
         const showIphone = mode === 'iphone';
         iphoneSteps.hidden = !showIphone;
         otherSteps.hidden = showIphone;
