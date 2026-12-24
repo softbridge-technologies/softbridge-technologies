@@ -2429,7 +2429,7 @@
           <span class="ios-direct-share" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 11v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
           </span>
-          <span>Ouvrez <strong>Partager</strong> en bas de Safari, puis touchez <strong>Sur l'écran d'accueil</strong> et <strong>Ajouter</strong>.</span>
+          <span id="ios-direct-hint-text">Touchez <strong>Partager</strong> dans Safari (puis <strong>Voir plus</strong> si besoin), puis cette option et <strong>Ajouter</strong>.</span>
         </div>
       </div>
       <div class="install-steps" id="install-steps-iphone">
@@ -2897,7 +2897,6 @@
       const otherSteps = document.getElementById('install-steps-other');
       const iosDirect = document.getElementById('install-ios-direct');
       const tabs = document.querySelectorAll('[data-install-guide]');
-      const appTitle = (window.SITE_CONFIG && window.SITE_CONFIG.brand && (window.SITE_CONFIG.brand.name || window.SITE_CONFIG.brand.shortName)) || 'Softbridge Technologies';
       const tabWrap = document.getElementById('install-tabs');
       const otherTab = document.getElementById('install-tab-other');
 
@@ -2911,6 +2910,11 @@
       if (isIOS) {
         if (otherTab) otherTab.hidden = true;
         if (tabWrap) tabWrap.hidden = true;
+        const inAppBrowser = /Instagram|FBAN|FBAV|Line\/|Twitter|TikTok|Snapchat/i.test(navigator.userAgent);
+        if (inAppBrowser) {
+          const hint = document.getElementById('ios-direct-hint-text');
+          if (hint) hint.innerHTML = 'Ouvrez d’abord <strong>dans Safari</strong> (menu ⋯ → Ouvrir dans Safari), puis <strong>Partager</strong> → <strong>Sur l’écran d’accueil</strong>.';
+        }
       }
 
       function setGuide(mode) {
@@ -2995,26 +2999,8 @@
             }
             return;
           }
-          if (isIOS && typeof navigator.share === 'function') {
-            // iOS: open the native Share sheet directly, where « Sur l'écran d'accueil » (+) is offered
-            const shareUrl = (location.origin && location.origin !== 'null')
-              ? location.origin + location.pathname
-              : location.href.split('#')[0].split('?')[0];
-            try {
-              await navigator.share({
-                title: appTitle,
-                text: 'Softbridge Technologies — Votre partenaire de confiance',
-                url: shareUrl
-              });
-              return;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return;
-              openGuide();
-              return;
-            }
-          }
           if (isIOS) {
-            // Fallback when Web Share is unavailable (older iOS / non-HTTPS)
+            // iOS: show the « Sur l'écran d'accueil » (+) option directly highlighted
             openGuide();
             return;
           }
